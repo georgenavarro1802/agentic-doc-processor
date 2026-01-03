@@ -1,0 +1,26 @@
+# Docker Compose configuration for local development
+# Run with: docker-compose up -d
+
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:17-alpine           # PostgreSQL 17 (stable) - Alpine for smaller image
+    container_name: agentic-doc-db      # Easy to identify in docker ps
+    restart: unless-stopped             # Auto-restart unless manually stopped
+    environment:
+      POSTGRES_USER: agentic            # Database user
+      POSTGRES_PASSWORD: agentic123     # Database password (change in production!)
+      POSTGRES_DB: agentic_docs         # Database name
+    ports:
+      - "5433:5432"                      # Host port 5433 -> Container port 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Persist data between restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentic -d agentic_docs"]
+      interval: 5s                      # Check every 5 seconds
+      timeout: 5s                       # Timeout after 5 seconds
+      retries: 5                        # Retry 5 times before marking unhealthy
+
+# Named volumes for data persistence
+volumes:
+  postgres_data:                        # Survives container restarts/rebuilds
